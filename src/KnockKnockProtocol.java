@@ -1,4 +1,10 @@
+import java.util.Random;
+import java.util.RandomAccess;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
+
 public class KnockKnockProtocol {
+	public static final int PORT = 4444;
 	private static final int WAITING = 0;
 	private static final int SENTKNOCKKNOCK = 1;
 	private static final int SENTCLUE = 2;
@@ -12,6 +18,11 @@ public class KnockKnockProtocol {
 	private String[] clues = { "Turnip", "Little Old Lady", "Atch", "Who", "Who" };
 	private String[] answers = { "Turnip the heat, it's cold in here!", "I didn't know you could yodel!", "Bless you!",
 			"Is there an owl in here?", "Is there an echo in here?" };
+
+	// I like this better ¯\_0-0_/¯
+//	public KnockKnockProtocol() {
+//		currentJoke = ThreadLocalRandom.current().nextInt(clues.length);
+//	}
 
 	public String processInput(String theInput) {
 		String theOutput = null;
