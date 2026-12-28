@@ -2,43 +2,56 @@ import java.io.*;
 import java.net.*;
 
 public class KnockKnockClient {
-	public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws IOException {
+        BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
+        int port;
+        if (args.length > 0) {
+            port = Integer.parseInt(args[0]);
+        } else {
+            System.out.print("Enter port (4444 for KnockKnock, 4445 for Ruppin Registration): ");
+            String portInput = stdIn.readLine();
+            Integer parsed = portInput == null ? null : Utils.tryParseInt(portInput.trim());
+            port = parsed != null ? parsed : KnockKnockProtocol.PORT;
+        }
 
-		Socket kkSocket = null;
-		PrintWriter out = null;
-		BufferedReader in = null;
+        Socket kkSocket = null;
+        PrintWriter out = null;
+        BufferedReader in = null;
 
-		try {
-			kkSocket = new Socket("127.0.0.1", 4444);
-			out = new PrintWriter(kkSocket.getOutputStream(), true);
-			in = new BufferedReader(new InputStreamReader(kkSocket.getInputStream()));
-		} catch (UnknownHostException e) {
-			System.err.println("Don't know about host: your host.");
-			System.exit(1);
-		} catch (IOException e) {
-			System.err.println("Couldn't get I/O for the connection to: your host.");
-			System.exit(1);
-		}
+        try {
+            kkSocket = new Socket("127.0.0.1", port);
+            out = new PrintWriter(kkSocket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(kkSocket.getInputStream()));
+        } catch (UnknownHostException e) {
+            System.err.println("Don't know about host: your host.");
+            System.exit(1);
+        } catch (IOException e) {
+            System.err.println("Couldn't get I/O for the connection to: your host.");
+            System.exit(1);
+        }
 
-		BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in));
-		String fromServer;
-		String fromUser;
+        String fromServer;
+        String fromUser;
 
-		while ((fromServer = in.readLine()) != null) {
-			System.out.println("Server: " + fromServer);
-			if (fromServer.equals("Bye."))
-				break;
+        while (true) {
+            while ((fromServer = in.readLine()) != null && !fromServer.isEmpty()) {
+                System.out.println("Server: " + fromServer);
+            }
+            if (fromServer == null) {
+                break;
+            }
 
-			fromUser = stdIn.readLine();
-			if (fromUser != null) {
-				System.out.println("Client: " + fromUser);
-				out.println(fromUser);
-			}
-		}
+            fromUser = stdIn.readLine();
+            if (fromUser == null) {
+                break;
+            }
+            System.out.println("Client: " + fromUser);
+            out.println(fromUser);
+        }
 
-		out.close();
-		in.close();
-		stdIn.close();
-		kkSocket.close();
-	}
+        out.close();
+        in.close();
+        stdIn.close();
+        kkSocket.close();
+    }
 }

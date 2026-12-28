@@ -53,6 +53,14 @@ public class Client {
         this.userName = userName;
     }
 
+    public String getUserPass() {
+        return userPass;
+    }
+
+    public void setUserPass(String userPass) {
+        this.userPass = userPass;
+    }
+
 
     @Override
     public boolean equals(Object o) {

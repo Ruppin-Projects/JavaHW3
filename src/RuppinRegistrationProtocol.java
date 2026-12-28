@@ -17,13 +17,13 @@ public class RuppinRegistrationProtocol {
     }
 
     private final String FinalMessage = "Nothing else to do. Exiting.";
+    private static final String INVALID_PASSWORD_MSG = "Password not strong enough. Must be at least 9 characters with uppercase, lowercase, and a digit. Try again:";
+    private static final String INVALID_YEARS_MSG = "Invalid number of years. Enter a non-negative integer:";
 
-    /* LOCAL STATE */
     private States state = States.WAITING;
     private Client user;
     private final ClientManager clientManager;
 
-    /* CONSTRUCTOR */
     public RuppinRegistrationProtocol(ClientManager clientManager) {
         this.clientManager = clientManager;
         this.user = new Client();
@@ -33,7 +33,6 @@ public class RuppinRegistrationProtocol {
         return state == States.DONE;
     }
 
-    /* PROCESS INPUT */
     public String processInput(String theInput) {
         String theOutput = null;
         switch (state) {
@@ -52,10 +51,9 @@ public class RuppinRegistrationProtocol {
                 }
                 break;
 
-            /* ================= REGISTRATION ================= */
             case REG_USERNAME:
                 if (clientManager.isUsernameAvailable(theInput)) {
-                    // TODO: store username on user
+                    user.setUserName(theInput);
                     theOutput = "Checking name...\nOK. Enter a strong password:";
                     state = States.REG_PASS;
                 } else {
@@ -65,28 +63,28 @@ public class RuppinRegistrationProtocol {
 
             case REG_PASS:
                 if (clientManager.isStrongPassword(theInput)) {
-                    // TODO: store password on user (note: Client may need setUserPass)
+                    user.setUserPass(theInput);
                     theOutput = "Password accepted.\nWhat is your academic status? (student/teacher/other)";
                     state = States.REG_STATUS;
                 } else {
-                    // TODO: set invalid password response
+                    theOutput = INVALID_PASSWORD_MSG;
                 }
                 break;
 
             case REG_STATUS:
                 if (clientManager.isValidAcademicStatus(theInput)) {
-                    // TODO: store academic status on user
+                    user.setAcademicStatus(theInput);
                     theOutput = "How many years have you been at Ruppin?";
                     state = States.REG_YEARS;
                 } else {
-                    // TODO: set invalid status response
+                    theOutput = "Invalid academic status. Enter student, teacher, or other:";
                 }
                 break;
 
             case REG_YEARS:
                 Integer regYears = Utils.tryParseInt(theInput);
                 if (regYears != null && clientManager.isValidYears(regYears)) {
-                    // TODO: store years on user
+                    user.setYears(regYears);
                     if (clientManager.registerClient(user)) {
                         theOutput = "Registration complete.";
                         state = States.DONE;
@@ -95,13 +93,12 @@ public class RuppinRegistrationProtocol {
                         state = States.REG_USERNAME;
                     }
                 } else {
-                    // TODO: set invalid years response
+                    theOutput = INVALID_YEARS_MSG;
                 }
                 break;
 
-            /* ================= LOGIN ================= */
             case LOGIN_USERNAME:
-                // TODO: store attempted username (e.g., user.setUserName(theInput))
+                user.setUserName(theInput);
                 theOutput = "Password:";
                 state = States.LOGIN_PASS;
                 break;
@@ -116,11 +113,11 @@ public class RuppinRegistrationProtocol {
                             + "\nDo you want to update your information? (yes/no)";
                     state = States.JUST_AUTHENTICATED;
                 } else {
-                    // TODO: handle invalid credentials (e.g., prompt again or disconnect)
+                    theOutput = "Invalid username or password.\nUsername:";
+                    state = States.LOGIN_USERNAME;
                 }
                 break;
 
-            /* ================= UPDATE FLOW ================= */
             case JUST_AUTHENTICATED:
                 if (theInput.equalsIgnoreCase("yes")) {
                     theOutput = "Do you want to change your username? (yes/no)";
@@ -165,7 +162,7 @@ public class RuppinRegistrationProtocol {
                     theOutput = "Password updated successfully.\nDo you want to update your years of study? (yes/no)";
                     state = States.ASK_UPDATE_YEARS;
                 } else {
-                    // TODO: set invalid password response
+                    theOutput = INVALID_PASSWORD_MSG;
                 }
                 break;
 
@@ -185,7 +182,7 @@ public class RuppinRegistrationProtocol {
                     theOutput = "Years of study updated successfully.\nThanks. Your information has been updated.";
                     state = States.DONE;
                 } else {
-                    // TODO: set invalid years response
+                    theOutput = INVALID_YEARS_MSG;
                 }
                 break;
 
